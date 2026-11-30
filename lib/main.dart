@@ -14,7 +14,7 @@ class HotelApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'Hotel Reservation App',
       theme: ThemeData(
-        primarySwatch: Colors.teal,
+        primarySwatch: Colors.brown,
         brightness: Brightness.light,
       ),
       home: SignUpPage(),

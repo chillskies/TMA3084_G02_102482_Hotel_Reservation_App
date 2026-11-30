@@ -9,6 +9,8 @@ class DashboardPage extends StatefulWidget {
 }
 
 class _DashboardPageState extends State<DashboardPage> {
+  bool showBanner = false;
+  bool titleAnimated = false;
   DateTime? checkInDate;
   DateTime? checkOutDate;
   double adults = 1;
@@ -52,38 +54,73 @@ class _DashboardPageState extends State<DashboardPage> {
   }
 }
 
+  @override
+  void initState() {
+    super.initState();
 
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        setState(() {
+          showBanner = true;
+          titleAnimated = true;
+        });
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Hotel Reservation App", style: TextStyle(
-          color: Colors.white
-        ),),
-        backgroundColor: Colors.blue,
+        title: AnimatedScale(
+          duration: const Duration(seconds: 1),
+          scale: titleAnimated ? 1.0 : 0.0,
+          child: const Text(
+            "Hotel Reservation App",
+            style: TextStyle(
+              fontFamily: 'serif',
+              color: Color(0xFFEFDECD),
+            ),
+          ),
+        ),
+        backgroundColor: Color(0xFF604930),
         centerTitle: true,
       ),
-      body: SingleChildScrollView(
+      body: Container(
+        width: double.infinity,
+        height: double.infinity,
+        decoration: const BoxDecoration(
+          image: DecorationImage(
+            image: AssetImage(
+              'assets/images/hotel_background.jpeg',
+            ),
+            fit: BoxFit.cover,
+          ),
+        ),
+        child: SingleChildScrollView(
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
               children: [
                 // Hotel Image
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(20),
-                  child: Image.network(
-                    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTOkit49FhbTKr9-VL4E9Z1WQ_SHv-y6RkvsA&s",
-                    height: 200,
-                    width: double.infinity,
-                    fit: BoxFit.cover,
+                AnimatedOpacity(
+                  opacity: showBanner ? 1.0 : 0.0,
+                  duration: const Duration(seconds: 2),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(20),
+                    child: Image.asset(
+                      'assets/images/hotel.jpg',
+                      height: 200,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 20),
 
                 // Reservation Card
                 Card(
-                  color: Colors.white,
+                  color: Color(0xFFEFDECD),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(20),
                   ),
@@ -96,9 +133,10 @@ class _DashboardPageState extends State<DashboardPage> {
                         const Text(
                           "Reservation Details",
                           style: TextStyle(
+                            fontFamily: 'serif',
                             fontSize: 20,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF0D47A1),
+                            color: Color(0xFF604930),
                           ),
                         ),
                         const SizedBox(height: 15),
@@ -108,9 +146,9 @@ class _DashboardPageState extends State<DashboardPage> {
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          tileColor: Colors.blue[50],
+                          tileColor: Color(0xFFEFDECD),
                           leading: const Icon(Icons.calendar_today,
-                              color: Color(0xFF0D47A1)),
+                              color: Color(0xFF604930)),
                           title: Text(checkInDate == null
                               ? "Select Check-in Date"
                               : "Check-in: ${checkInDate!.day}/${checkInDate!.month}/${checkInDate!.year}"
@@ -124,9 +162,9 @@ class _DashboardPageState extends State<DashboardPage> {
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          tileColor: Colors.blue[50],
+                          tileColor: Color(0xFFEFDECD),
                           leading: const Icon(Icons.calendar_today,
-                              color: Color(0xFF0D47A1)),
+                              color: Color(0xFF604930)),
                           title: Text(checkOutDate == null
                               ? "Select Check-out Date"
                               : "Check-out: ${checkOutDate!.day}/${checkOutDate!.month}/${checkOutDate!.year}"
@@ -141,9 +179,10 @@ class _DashboardPageState extends State<DashboardPage> {
                           children: [
                             Text("Adults: ${adults.toInt()}",
                                 style: const TextStyle(
-                                    color: Color(0xFF0D47A1))),
+                                  fontFamily: 'serif',
+                                    color: Color(0xFF604930))),
                             Slider(
-                              activeColor: const Color(0xFF0D47A1),
+                              activeColor: const Color(0xFF604930),
                               value: adults,
                               min: 1,
                               max: 5,
@@ -162,9 +201,10 @@ class _DashboardPageState extends State<DashboardPage> {
                           children: [
                             Text("Children: ${children.toInt()}",
                                 style: const TextStyle(
-                                    color: Color(0xFF0D47A1))),
+                                  fontFamily: 'serif',
+                                    color: Color(0xFF604930))),
                             Slider(
-                              activeColor: const Color(0xFF0D47A1),
+                              activeColor: const Color(0xFF604930),
                               value: children,
                               min: 0,
                               max: 5,
@@ -182,13 +222,14 @@ class _DashboardPageState extends State<DashboardPage> {
                         // Extras Checkboxes
                         const Text("Extras",
                             style: TextStyle(
+                              fontFamily: 'serif',
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF0D47A1))),
+                                color: Color(0xFF604930))),
                         Column(
                           children: extras.keys.map((extra) {
                             return CheckboxListTile(
                               title: Text(extra),
-                              activeColor: const Color(0xFF0D47A1),
+                              activeColor: const Color(0xFF604930),
                               value: extras[extra],
                               onChanged: (bool? val) {
                                 setState(() => extras[extra] = val!);
@@ -202,27 +243,28 @@ class _DashboardPageState extends State<DashboardPage> {
                         // Room View Radio buttons
                         const Text("Room View",
                             style: TextStyle(
+                              fontFamily: 'serif',
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF0D47A1))),
-RadioGroup<String>(
-  groupValue: roomView,
-  onChanged: (value) {
-    setState(() {
-      roomView = value!;
-    });
-  },
-  child: Column(
-    children: ['City View', 'Sea View', 'No Preference']
-        .map(
-          (view) => RadioListTile<String>(
-            title: Text(view),
-            activeColor: const Color(0xFF0D47A1),
-            value: view,
-          ),
-        )
-        .toList(),
-  ),
-),
+                                color: Color(0xFF604930))),
+                        RadioGroup<String>(
+                          groupValue: roomView,
+                          onChanged: (value) {
+                            setState((){
+                              roomView = value!;
+                            });
+                          },
+                          child: Column(
+                            children: ['City View', 'Sea View', 'No Preferences']
+                              .map(
+                                (view) => RadioListTile<String>(
+                                  title: Text(view),
+                                  activeColor: const Color(0xFF604930),
+                                  value: view,
+                                ),
+                              )
+                              .toList(),
+                          ),
+                        ),
 
                         const SizedBox(height: 20),
 
@@ -231,13 +273,13 @@ RadioGroup<String>(
                           child: ElevatedButton(
                             style: ElevatedButton.styleFrom(
                               padding: const EdgeInsets.symmetric(vertical: 15),
-                              backgroundColor: const Color(0xFF0D47A1),
+                              backgroundColor: const Color(0xFF604930),
                               shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(15)),
                             ),
                             child: const Text(
                               "Next",
-                              style: TextStyle(fontSize: 18, color: Colors.white),
+                              style: TextStyle(fontFamily: 'serif', fontSize: 18, color: Color(0xFFEFDECD)),
                             ),
                             onPressed: () {
                               ScaffoldMessenger.of(context).showSnackBar(
@@ -260,7 +302,9 @@ RadioGroup<String>(
               ],
             ),
           ),
+        ),
       ),
     );
   }
 }
+

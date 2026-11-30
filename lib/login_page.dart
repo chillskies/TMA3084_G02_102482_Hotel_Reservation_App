@@ -12,28 +12,61 @@ class _LoginPageState extends State<LoginPage> {
   final _formKey = GlobalKey<FormState>();
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
+  bool titleAnimated = false;
+
+  @override
+  void initState(){
+    super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if(mounted) {
+        setState(() {
+          titleAnimated = true;
+        });
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
 
       appBar: AppBar(
-        title: const Text("Hotel Reservation App", style: TextStyle(
-            color: Colors.white
-        ),),
-        backgroundColor: Colors.blue,
-        centerTitle: true,
-      ),
+        title: AnimatedScale(
+          duration: const Duration(seconds: 2),
+          scale: titleAnimated ? 1.0 : 0.0,
+            child: const Text(
+             "Hotel Reservation App",
+              style: TextStyle(
+                fontFamily: 'serif',
+                color: Color(0xFFEFDECD),
+              ),
+            ),
+          ),
+          backgroundColor: const Color(0xFF604930),
+          centerTitle: true,
+        ),
 
-      body: Center(
+      body: Container(
+        width: double.infinity,
+        height: double.infinity,
+        decoration: const BoxDecoration(
+          image: DecorationImage(
+            image: AssetImage(
+              'assets/images/hotel_background.jpeg',
+            ),
+            fit: BoxFit.cover,
+          ),
+        ),
+        child: Center(
         child: SingleChildScrollView(
-          child: Card(
+            child: Card(
             margin: const EdgeInsets.symmetric(horizontal: 24),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(25),
             ),
             elevation: 10,
-            color: Colors.white.withValues(alpha: 0.95),
+            color: Color(0xFFEFDECD).withValues(alpha: 0.95),
             child: Padding(
               padding: const EdgeInsets.all(24.0),
               child: Form(
@@ -44,22 +77,23 @@ class _LoginPageState extends State<LoginPage> {
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF0D47A1),
+                        color: const Color(0xFF604930),
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
                         Icons.hotel,
                         size: 50,
-                        color: Colors.white,
+                        color: Color(0xFFEFDECD),
                       ),
                     ),
                     const SizedBox(height: 15),
                     const Text(
                       "Welcome Back",
                       style: TextStyle(
+                        fontFamily: 'serif',
                         fontSize: 24,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF0D47A1),
+                        color: Color(0xFF604930),
                       ),
                     ),
                     const SizedBox(height: 25),
@@ -73,7 +107,7 @@ class _LoginPageState extends State<LoginPage> {
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(15),
-                          borderSide: const BorderSide(color: Color(0xFF0D47A1)),
+                          borderSide: const BorderSide(color: Color(0xFF604930)),
                         ),
                       ),
                       validator: (value) =>
@@ -91,7 +125,7 @@ class _LoginPageState extends State<LoginPage> {
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(15),
-                          borderSide: const BorderSide(color: Color(0xFF0D47A1)),
+                          borderSide: const BorderSide(color: Color(0xFF604930)),
                         ),
                       ),
                       validator: (value) =>
@@ -103,7 +137,7 @@ class _LoginPageState extends State<LoginPage> {
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 15),
-                          backgroundColor: const Color(0xFF0D47A1),
+                          backgroundColor: const Color(0xFF604930),
                           shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(15)),
                         ),
@@ -118,7 +152,7 @@ class _LoginPageState extends State<LoginPage> {
                         },
                         child: const Text(
                           "Login",
-                          style: TextStyle(fontSize: 18, color: Colors.white),
+                          style: TextStyle(fontSize: 18, color: Color(0xFFEFDECD)),
                         ),
                       ),
                     ),
@@ -129,7 +163,7 @@ class _LoginPageState extends State<LoginPage> {
                       },
                       child: const Text(
                         "Don't have an account? Sign Up",
-                        style: TextStyle(color: Color(0xFF0D47A1)),
+                        style: TextStyle(fontFamily: 'serif', color: Color(0xFF604930)),
                       ),
                     ),
                   ],
@@ -137,7 +171,7 @@ class _LoginPageState extends State<LoginPage> {
               ),
             ),
           ),
-        ),
+        )),
       ),
     );
   }

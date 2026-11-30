@@ -23,6 +23,7 @@ class RoomListPage extends StatefulWidget {
 }
 
 class _RoomListPageState extends State<RoomListPage> {
+  bool titleAnimated = false;
   List<RoomItem> rooms = [
     RoomItem(
       name: "King Room",
@@ -45,92 +46,128 @@ class _RoomListPageState extends State<RoomListPage> {
   ];
 
   @override
+    void initState() {
+      super.initState();
+
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          setState(() {
+            titleAnimated = true;
+          });
+        }
+      });
+    }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Select Your Room", style: TextStyle(
-            color: Colors.white
-        ),),
-        backgroundColor: Colors.blue,
+        title: AnimatedScale(
+          duration: const Duration(seconds: 2),
+          scale: titleAnimated ? 1.0 : 0.0,
+          child: const Text(
+            "Choose Your Room",
+            style: TextStyle(
+              fontFamily: 'serif',
+              color: Color(0xFFEFDECD),
+            ),
+          ),  
+        ),
+        backgroundColor: const Color(0xFF604930),
         centerTitle: true,
       ),
-      body: ListView(
+      body: Container(
+        width: double.infinity,
+        height: double.infinity,
+        decoration: const BoxDecoration(
+          image: DecorationImage(
+            image: AssetImage(
+              'assets/images/hotel_background.jpeg',
+            ),
+            fit: BoxFit.cover,
+          ),
+        ),
         padding: const EdgeInsets.all(16),
-        children: rooms.map((room) {
-          return Card(
-            shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-            elevation: 5,
-            margin: const EdgeInsets.symmetric(vertical: 10),
-            child: ExpansionTile(
-              initiallyExpanded: room.isExpanded,
-              onExpansionChanged: (expanded) {
-                setState(() {
-                  room.isExpanded = expanded;
-                });
-              },
-              leading: ClipRRect(
-                borderRadius: BorderRadius.circular(10),
-                child: Image.network(
-                  room.imageUrl,
-                  width: 120,
-                  height: 80,
-                  fit: BoxFit.cover,
-                ),
-              ),
-              title: Text(
-                room.name,
-                style: const TextStyle(
-                    fontWeight: FontWeight.bold, color: Color(0xFF0D47A1)),
-              ),
-              subtitle: Text(
-                room.details,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  color: Colors.blue[50],
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        "Bed Information: ${room.bedInfo}",
-                        style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF0D47A1)),
-                      ),
-                      const SizedBox(height: 10),
-                      Text(room.details),
-                      const SizedBox(height: 15),
-                      SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF0D47A1),
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10)),
-                          ),
-                          onPressed: () {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                  content:
-                                  Text("${room.name} Reserved Successfully!")),
-                            );
-                          },
-                          child: const Text("Select", style: TextStyle(color: Colors.white),),
-                        ),
-                      ),
-                    ],
+        child: ListView(
+          children: rooms.map((room) {
+            return Card(
+              shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+              elevation: 5,
+              margin: const EdgeInsets.symmetric(vertical: 10),
+              child: ExpansionTile(
+                initiallyExpanded: room.isExpanded,
+                  onExpansionChanged: (expanded) {
+                  setState(() {
+                    room.isExpanded = expanded;
+                  });
+                },
+                leading: ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: Image.network(
+                    room.imageUrl,
+                    width: 120,
+                    height: 80,
+                    fit: BoxFit.cover,
                   ),
                 ),
+                title: Text(
+                  room.name,
+                  style: const TextStyle(
+                    fontFamily: 'serif',
+                    fontWeight: FontWeight.bold, color: Color(0xFF604930)),
+                ),
+                subtitle: Text(
+                  room.details,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    color: Color(0xFFEFDECD),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "Bed Information: ${room.bedInfo}",
+                          style: const TextStyle(
+                            fontFamily: 'serif',
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF604930)
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Text(room.details),
+                        const SizedBox(height: 15),
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF604930),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10)
+                              ),
+                            ),
+                            onPressed: () {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content:
+                                  Text("${room.name} Reserved Successfully!")),
+                                );
+                            },
+                            child: const Text("Select", style: TextStyle(fontFamily: 'serif', color: Color(0xFFEFDECD),),
+                          ),
+                        ),
+                      )],
+                    ),
+                  ),
               ],
             ),
-          );
+          );  
         }).toList(),
       ),
-    );
+    ));
   }
 }
 

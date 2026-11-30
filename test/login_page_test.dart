@@ -33,6 +33,8 @@ void main() {
         ),
       );
 
+      await tester.pumpAndSettle();
+      
       await tester.tap(find.text("Login"));
 
       await tester.pump();

@@ -12,6 +12,8 @@ void main() {
         ),
       );
 
+      await tester.pumpAndSettle();
+      
       expect(
         find.text("Select Your Room"),
         findsOneWidget,
