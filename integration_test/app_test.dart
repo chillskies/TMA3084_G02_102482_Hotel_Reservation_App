@@ -1,0 +1,17 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:hotel_reservation_app/main.dart';
+
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('Hotel app launches successfully',
+      (WidgetTester tester) async {
+
+    await tester.pumpWidget(const HotelApp());
+
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Hotel'), findsWidgets);
+  });
+}

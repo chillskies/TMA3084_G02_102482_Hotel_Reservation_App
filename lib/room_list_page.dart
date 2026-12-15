@@ -163,6 +163,13 @@ class _RoomListPageState extends State<RoomListPage> {
                     width: 120,
                     height: 80,
                     fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) {
+                      return const Icon(
+                        Icons.hotel,
+                        size: 80,
+                        color: Color(0xFF604930),
+                      );
+                    },
                   ),
                 ),
                 title: Text(

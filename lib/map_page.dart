@@ -5,7 +5,12 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:geolocator/geolocator.dart';
 
 class MapPage extends StatefulWidget {
-  const MapPage({super.key});
+  final bool enableFirestore;
+
+  const MapPage({
+    super.key,
+    this.enableFirestore = true,
+    });
 
   @override
   State<MapPage> createState() => _MapPageState();
@@ -17,7 +22,10 @@ class _MapPageState extends State<MapPage> {
   @override
   void initState() {
     super.initState();
-    loadHotels();
+
+    if (widget.enableFirestore) {
+      loadHotels();
+    }
   }
 
   Future<void> loadHotels() async {
