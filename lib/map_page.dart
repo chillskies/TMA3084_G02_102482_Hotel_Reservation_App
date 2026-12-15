@@ -46,7 +46,7 @@ class _MapPageState extends State<MapPage> {
                 ),
                 child: const Icon(
                   Icons.location_on,
-                  color: Colors.red,
+                  color: Color(0xFF780606),
                   size: 40,
                 ),
               ),
