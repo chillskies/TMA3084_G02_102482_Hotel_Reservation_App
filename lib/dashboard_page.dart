@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'room_list_page.dart';
+import 'gemini_ai_page.dart';
+import 'map_page.dart';
 
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
@@ -23,28 +25,42 @@ class _DashboardPageState extends State<DashboardPage> {
   String roomView = 'City View';
 
   Future<void> pickCheckInDate() async {
+    final today = DateUtils.dateOnly(DateTime.now());
     // Open the date picker dialog when tapped
     DateTime? picked = await showDatePicker(
       context: context,
-      initialDate: checkInDate ?? DateTime.now(), // Default to today if none selected
-      firstDate: DateTime(2000), // Minimum selectable date
+      initialDate: checkInDate != null && !checkInDate!.isBefore(today) ? checkInDate! : today, // Default to today if none selected
+      firstDate: today, // Minimum selectable date
       lastDate: DateTime(2100),  // Maximum selectable date
     );
     if (picked != null) {
       setState(() {
         checkInDate = picked; // Save the selected date
+
+        if (checkOutDate != null && !checkOutDate!.isAfter(picked)) {
+          checkOutDate = null;
+        }
       });
     }
   }
 
-
-
   Future<void> pickCheckOutDate() async {
     // Open the date picker dialog when tapped
+    if(checkInDate == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please select a check-in date first.'),
+        ),
+      );
+      return;
+    }
+
+    final firstAllowedDate = checkInDate!.add(const Duration(days: 1));
+
     DateTime? picked = await showDatePicker(
       context: context,
-      initialDate: checkOutDate ?? DateTime.now(), // Default to today if none selected
-      firstDate: checkInDate ?? DateTime.now(), // Minimum is check-in  selected date
+      initialDate: checkOutDate != null && !checkOutDate!.isBefore(firstAllowedDate) ? checkOutDate! : firstAllowedDate, // Default to first allowed date if none selected
+      firstDate: firstAllowedDate, // Minimum is check-in date + 1 day
       lastDate: DateTime(2100),  // Maximum selectable date
     );
     if (picked != null) {
@@ -117,7 +133,7 @@ class _DashboardPageState extends State<DashboardPage> {
                   ),
                 ),
                 const SizedBox(height: 20),
-
+                
                 // Reservation Card
                 Card(
                   color: Color(0xFFEFDECD),
@@ -282,18 +298,79 @@ class _DashboardPageState extends State<DashboardPage> {
                               style: TextStyle(fontFamily: 'serif', fontSize: 18, color: Color(0xFFEFDECD)),
                             ),
                             onPressed: () {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                    content: Text("Reservation Info Saved!")),
-                              );
+                              if (checkInDate == null || checkOutDate == null) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text(
+                                      'Please select check-in and check-out dates.',
+                                    ),
+                                    backgroundColor: Colors.red,
+                                  ),
+                                );
+                                return;
+                              }
+                              
+                              if (!checkOutDate!.isAfter(checkInDate!)) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text(
+                                      'Check-out date must be after check-in date.',
+                                    ),
+                                    backgroundColor: Colors.red,
+                                  ),
+                                );
+                                return;
+                              }
+
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (context) => const RoomListPage(),
+                                  builder: (context) => RoomListPage(
+                                    adults: adults.toInt(),
+                                    children: children.toInt(),
+                                    extras: extras.entries
+                                        .where((entry) => entry.value == true)
+                                        .map((entry) => entry.key)
+                                        .toList(),
+
+                                    roomView: roomView,
+                                    checkInDate: checkInDate!,
+                                    checkOutDate: checkOutDate!,
+                                    hotelId: 'hotel001',
+                                  ),
                                 ),
                               );
                             },
                           ),
+                        ),
+                        const SizedBox(height: 10),
+                        
+                        ElevatedButton.icon(
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const GeminiAIPage(),
+                              ),
+                            );
+                          },
+                          icon: const Icon(Icons.smart_toy),
+                          label: const Text('Ask AI Assistant'),
+                        ),
+
+                        const SizedBox(height: 10),
+
+                        ElevatedButton.icon(
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                              builder: (context) => const MapPage(),
+                              ),
+                            );
+                          },
+                          icon: const Icon(Icons.map),
+                          label: const Text('Hotel Map'),
                         ),
                       ],
                     ),

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class RoomItem {
   String name;
@@ -16,7 +18,24 @@ class RoomItem {
 }
 
 class RoomListPage extends StatefulWidget {
-  const RoomListPage({super.key});
+
+  final int adults;
+  final int children;
+  final List<String> extras;
+  final String roomView;
+  final DateTime checkInDate;
+  final DateTime checkOutDate;
+  final String hotelId;
+
+  const RoomListPage({
+    super.key,
+    required this.adults,
+    required this.children,
+    required this.extras,
+    required this.roomView,
+    required this.checkInDate,
+    required this.checkOutDate,
+    required this.hotelId,});
 
   @override
   State<RoomListPage> createState() => _RoomListPageState();
@@ -24,6 +43,41 @@ class RoomListPage extends StatefulWidget {
 
 class _RoomListPageState extends State<RoomListPage> {
   bool titleAnimated = false;
+  Future<void> saveReservation(
+    String roomType,
+    int adults,
+    int children,
+    List<String> extras,
+    String roomView,
+    DateTime checkInDate,
+    DateTime checkOutDate,
+    String hotelId,
+    ) async {
+    final user = FirebaseAuth.instance.currentUser;
+
+    if (user == null) {
+      throw Exception('Please log in before booking.');
+    }
+    
+    final firestore = FirebaseFirestore.instance;
+
+    final reservationRef = firestore.collection('reservations').doc();
+
+    final reservationId = reservationRef.id;
+
+    await reservationRef.set({
+      'reservationId': reservationId,
+      'userId': user.uid,
+      'hotelId': 'hotel001',
+      'roomType': roomType,
+      'adults': adults,
+      'children': children,
+      'extras': extras,
+      'roomView': roomView,
+      'status': 'confirmed',
+      'createdAt': FieldValue.serverTimestamp(),
+    });
+  }
   List<RoomItem> rooms = [
     RoomItem(
       name: "King Room",
@@ -149,12 +203,37 @@ class _RoomListPageState extends State<RoomListPage> {
                                 borderRadius: BorderRadius.circular(10)
                               ),
                             ),
-                            onPressed: () {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content:
-                                  Text("${room.name} Reserved Successfully!")),
+                            onPressed: () async {
+                              try {
+                                await saveReservation(
+                                  room.name,
+                                  widget.adults,
+                                  widget.children,
+                                  widget.extras,
+                                  widget.roomView,
+                                  widget.checkInDate,
+                                  widget.checkOutDate,
+                                  widget.hotelId,
+                                  );
+
+                                if (!context.mounted) return;
+                                
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content:Text("${room.name} Reserved Successfully!"),
+                                    backgroundColor: Colors.green,
+                                    ),
                                 );
+                              } catch (e) {
+                                if (!context.mounted) return;
+
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text('Reservation failed: $e'),
+                                    backgroundColor: Colors.red,
+                                  ),
+                                );
+                              }
                             },
                             child: const Text("Select", style: TextStyle(fontFamily: 'serif', color: Color(0xFFEFDECD),),
                           ),

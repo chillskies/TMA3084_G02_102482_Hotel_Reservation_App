@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'dashboard_page.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -141,18 +142,46 @@ class _LoginPageState extends State<LoginPage> {
                           shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(15)),
                         ),
-                        onPressed: () {
+                        onPressed: () async {
                           if (_formKey.currentState!.validate()) {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (context) => const DashboardPage()),
-                            );
+                            try {
+                              await FirebaseAuth.instance.signInWithEmailAndPassword(
+                                email: emailController.text.trim(),
+                                password: passwordController.text.trim(),
+                              );
+                              
+                              if (!mounted) return;
+
+                              Navigator.push(
+                                this.context,
+                                MaterialPageRoute(
+                                  builder: (context) => const DashboardPage(),
+                                ),
+                              );
+                            } on FirebaseAuthException catch (e) {
+                              print("Login Error: ${e.code}");
+                              print("Login Message: ${e.message}");
+
+                              if (!mounted) return;
+
+                              ScaffoldMessenger.of(this.context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    e.message ?? 'Login failed',
+                                  ),
+                                ),
+                              );
+                            }
                           }
                         },
                         child: const Text(
                           "Login",
-                          style: TextStyle(fontSize: 18, color: Color(0xFFEFDECD)),
+                          style: TextStyle(
+                            fontFamily: 'serif',
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFFEFDECD),
+                          ),
                         ),
                       ),
                     ),

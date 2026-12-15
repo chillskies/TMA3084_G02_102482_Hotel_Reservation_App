@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "199370129886",
+    "firebase_url": "https://hotelreservationapp-72a6e-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "hotelreservationapp-72a6e",
+    "storage_bucket": "hotelreservationapp-72a6e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:199370129886:android:c0a1a66c839320894d9d4f",
+        "android_client_info": {
+          "package_name": "com.example.hotel_reservation_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA5RLk4PgmhWRJ5zWigmJ7f54-Vy7dpp0s"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

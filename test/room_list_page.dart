@@ -7,8 +7,16 @@ void main() {
     'Room page loads',
     (WidgetTester tester) async {
       await tester.pumpWidget(
-        const MaterialApp(
-          home: RoomListPage(),
+        MaterialApp(
+          home: RoomListPage(
+            adults: 2,
+            children: 1,
+            extras: ['Breakfast', 'Parking'],
+            roomView: 'Sea View',
+            checkInDate: DateTime(2026, 12, 20),
+            checkOutDate: DateTime(2026, 12, 22),
+            hotelId: 'hotel001',
+          ),
         ),
       );
 
@@ -25,8 +33,16 @@ void main() {
     'Contains room types',
     (WidgetTester tester) async {
       await tester.pumpWidget(
-        const MaterialApp(
-          home: RoomListPage(),
+        MaterialApp(
+          home: RoomListPage(
+            adults: 2,
+            children: 1,
+            extras: ['Breakfast', 'Parking'],
+            roomView: 'Sea View',
+            checkInDate: DateTime(2026, 12, 20),
+            checkOutDate: DateTime(2026, 12, 22),
+            hotelId: 'hotel001',
+          ),
         ),
       );
 
